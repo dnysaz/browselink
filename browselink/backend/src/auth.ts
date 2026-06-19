@@ -2,7 +2,7 @@ import { Hono } from "hono";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import { z } from "zod";
-import { db } from "./db.js";
+import { getDb } from "./db.js";
 import { authMiddleware, JwtPayload } from "./middleware.js";
 
 const JWT_SECRET = process.env.JWT_SECRET || "browselink-secret";
@@ -27,7 +27,7 @@ auth.post("/register", async (c) => {
 
   const { username, password } = parsed.data;
 
-  const existing = await db.execute({
+  const existing = await getDb().execute({
     sql: "SELECT id FROM users WHERE username = ?",
     args: [username],
   });
@@ -39,13 +39,13 @@ auth.post("/register", async (c) => {
   const id = crypto.randomUUID();
   const hashedPassword = await bcrypt.hash(password, 10);
 
-  await db.execute({
+  await getDb().execute({
     sql: "INSERT INTO users (id, username, password) VALUES (?, ?, ?)",
     args: [id, username, hashedPassword],
   });
 
   // Create default settings
-  await db.execute({
+  await getDb().execute({
     sql: "INSERT INTO user_settings (user_id) VALUES (?)",
     args: [id],
   });
@@ -64,7 +64,7 @@ auth.post("/login", async (c) => {
 
   const { username, password } = parsed.data;
 
-  const result = await db.execute({
+  const result = await getDb().execute({
     sql: "SELECT id, username, password FROM users WHERE username = ?",
     args: [username],
   });

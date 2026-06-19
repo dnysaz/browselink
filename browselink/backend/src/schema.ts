@@ -1,7 +1,7 @@
-import { db } from "./db.js";
+import { getDb } from "./db.js";
 
 export async function initSchema() {
-  await db.execute(`
+  await getDb().execute(`
     CREATE TABLE IF NOT EXISTS users (
       id TEXT PRIMARY KEY,
       username TEXT UNIQUE NOT NULL,
@@ -10,7 +10,7 @@ export async function initSchema() {
     );
   `);
 
-  await db.execute(`
+  await getDb().execute(`
     CREATE TABLE IF NOT EXISTS bookmarks (
       id TEXT PRIMARY KEY,
       user_id TEXT NOT NULL,
@@ -24,7 +24,7 @@ export async function initSchema() {
     );
   `);
 
-  await db.execute(`
+  await getDb().execute(`
     CREATE TABLE IF NOT EXISTS user_settings (
       user_id TEXT PRIMARY KEY,
       background_type TEXT DEFAULT 'gradient',

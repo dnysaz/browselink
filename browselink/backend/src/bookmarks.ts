@@ -1,6 +1,6 @@
 import { Hono } from "hono";
 import { z } from "zod";
-import { db } from "./db.js";
+import { getDb } from "./db.js";
 import { authMiddleware, JwtPayload } from "./middleware.js";
 
 const bookmarks = new Hono<{ Variables: { user: JwtPayload } }>();
@@ -42,7 +42,7 @@ async function fetchOgImage(url: string): Promise<string> {
 // Get all bookmarks for current user
 bookmarks.get("/", async (c) => {
   const user = c.var.user;
-  const result = await db.execute({
+  const result = await getDb().execute({
     sql: "SELECT * FROM bookmarks WHERE user_id = ? ORDER BY order_index ASC, created_at DESC",
     args: [user.userId],
   });
@@ -59,7 +59,7 @@ bookmarks.put("/reorder", async (c) => {
   }
 
   for (let i = 0; i < parsed.data.ids.length; i++) {
-    await db.execute({
+    await getDb().execute({
       sql: "UPDATE bookmarks SET order_index = ? WHERE id = ? AND user_id = ?",
       args: [i, parsed.data.ids[i]!, user.userId],
     });
@@ -88,14 +88,14 @@ bookmarks.post("/", async (c) => {
   const id = crypto.randomUUID();
 
   // Get max order_index
-  const maxResult = await db.execute({
+  const maxResult = await getDb().execute({
     sql: "SELECT COALESCE(MAX(order_index), -1) + 1 as next_order FROM bookmarks WHERE user_id = ?",
     args: [user.userId],
   });
   const orderRow = maxResult.rows[0] as Record<string, number>;
   const order_index = orderRow.next_order!;
 
-  await db.execute({
+  await getDb().execute({
     sql: "INSERT INTO bookmarks (id, user_id, title, url, description, thumbnail_url, order_index) VALUES (?, ?, ?, ?, ?, ?, ?)",
     args: [id, user.userId, title, url, description, thumbnail_url, order_index],
   });
@@ -114,7 +114,7 @@ bookmarks.put("/:id", async (c) => {
   }
 
   // Verify ownership
-  const existing = await db.execute({
+  const existing = await getDb().execute({
     sql: "SELECT id FROM bookmarks WHERE id = ? AND user_id = ?",
     args: [id, user.userId],
   });
@@ -137,12 +137,12 @@ bookmarks.put("/:id", async (c) => {
   }
 
   values.push(id);
-  await db.execute({
+  await getDb().execute({
     sql: `UPDATE bookmarks SET ${updates.join(", ")} WHERE id = ?`,
     args: values,
   });
 
-  const result = await db.execute({
+  const result = await getDb().execute({
     sql: "SELECT * FROM bookmarks WHERE id = ?",
     args: [id],
   });
@@ -155,7 +155,7 @@ bookmarks.delete("/:id", async (c) => {
   const user = c.var.user;
   const id = c.req.param("id");
 
-  const existing = await db.execute({
+  const existing = await getDb().execute({
     sql: "SELECT id FROM bookmarks WHERE id = ? AND user_id = ?",
     args: [id, user.userId],
   });
@@ -163,7 +163,7 @@ bookmarks.delete("/:id", async (c) => {
     return c.json({ error: "Bookmark not found" }, 404);
   }
 
-  await db.execute({
+  await getDb().execute({
     sql: "DELETE FROM bookmarks WHERE id = ?",
     args: [id],
   });
