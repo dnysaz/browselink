@@ -1,0 +1,34 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", "system-ui", sans-serif;
+  --color-soft-green-50: #f0fdf4;
+  --color-soft-green-100: #dcfce7;
+  --color-soft-green-200: #bbf7d0;
+  --color-soft-green-300: #86efac;
+  --color-soft-green-400: #4ade80;
+  --color-soft-green-500: #22c55e;
+  --color-soft-green-600: #16a34a;
+  --color-soft-green-700: #15803d;
+}
+
+/* Custom scrollbar for light theme */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #d1d5db;
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #9ca3af;
+}
+
+body {
+  background: #ffffff;
+  min-height: 100vh;
+  color: #374151;
+}
